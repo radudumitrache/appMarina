@@ -24,7 +24,7 @@ import { getOrganisations } from '../../api/organisations'
 import '../css/admin/Courses.css'
 import '../css/admin/CourseDetail.css'
 
-const EMPTY_COURSE_FORM  = { title: '', description: '', department_ids: [], status: 'draft', author_id: '' }
+const EMPTY_COURSE_FORM  = { title: '', description: '', department_ids: [], status: 'draft', author_id: '', organisation_id: '' }
 const EMPTY_MODULE_FORM  = { title: '', duration_minutes: 60, difficulty: 'intermediate', visibility: 'class', department: null, organisation_id: null }
 const EMPTY_TEST_FORM    = { title: '', time_limit_minutes: 30, department_ids: [] }
 const DIFFICULTIES       = ['easy', 'intermediate', 'advanced']
@@ -313,7 +313,7 @@ function DiplomaCard({ diploma, onEdit, onDelete, onAward }) {
 
 // ── Course Form Modal ─────────────────────────────────────────────────────────
 
-function CourseFormModal({ mode, form, errors, departments, trainers, onChange, onClose, onSave }) {
+function CourseFormModal({ mode, form, errors, departments, trainers, organisations, canSetOrganisation, onChange, onClose, onSave }) {
   return (
     <div className="modal-backdrop" onClick={onClose}>
       <div className="modal-card" onClick={e => e.stopPropagation()}>
@@ -346,12 +346,28 @@ function CourseFormModal({ mode, form, errors, departments, trainers, onChange, 
               rows={3}
             />
           </div>
+          {canSetOrganisation && (
+            <div className="form-group">
+              <label className="form-label">Organisation (optional)</label>
+              <select
+                className="form-input form-select"
+                value={form.organisation_id}
+                onChange={e => onChange('organisation_id', e.target.value)}
+              >
+                <option value="">– No organisation –</option>
+                {organisations.map(o => (
+                  <option key={o.id} value={o.id}>{o.name}</option>
+                ))}
+              </select>
+              {errors.organisation_id && <span className="form-error">{errors.organisation_id}</span>}
+            </div>
+          )}
           <div className="form-group">
             <label className="form-label">Departments (optional)</label>
             <MultiSelectDropdown
               value={form.department_ids}
               onChange={ids => onChange('department_ids', ids)}
-              placeholder="– Organisation-wide –"
+              placeholder="– No departments –"
               options={departments.map(c => ({ value: c.id, label: `${c.name} (${c.code})` }))}
             />
           </div>
@@ -548,7 +564,7 @@ export default function Courses() {
   // ── Course CRUD ────────────────────────────────────────────────────────────
   function openCreateCourse() { setCourseForm(EMPTY_COURSE_FORM); setCourseFormErrors({}); setCourseModal('create') }
   function openEditCourse(c) {
-    setCourseForm({ title: c.title, description: c.description || '', department_ids: c.department_ids ?? [], status: c.status, author_id: c.author ?? '' })
+    setCourseForm({ title: c.title, description: c.description || '', department_ids: c.department_ids ?? [], status: c.status, author_id: c.author ?? '', organisation_id: c.organisation_id ?? '' })
     setCourseFormErrors({})
     setCourseModal(c)
   }
@@ -565,6 +581,8 @@ export default function Courses() {
       title: courseForm.title.trim(), description: courseForm.description.trim(), status: courseForm.status,
       department_ids: courseForm.department_ids.map(Number),
       ...(courseForm.author_id ? { author_id: Number(courseForm.author_id) } : {}),
+      // Superadmins only; org admins get their own organisation from the backend
+      ...(user?.is_staff ? { organisation_id: courseForm.organisation_id ? Number(courseForm.organisation_id) : null } : {}),
     }
     try {
       if (courseModal === 'create') {
@@ -1256,6 +1274,8 @@ export default function Courses() {
           errors={courseFormErrors}
           departments={departments}
           trainers={trainers}
+          organisations={organisations}
+          canSetOrganisation={!!user?.is_staff}
           onChange={handleCourseFormChange}
           onClose={() => { setCourseModal(null); setCourseFormErrors({}) }}
           onSave={handleSaveCourse}
