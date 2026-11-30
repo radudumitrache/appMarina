@@ -8,6 +8,9 @@
  *  'image'     Full-bleed image header, reference tag, CTA.
  *  'info'      Gold accent. Icon + body text + regulation reference + CTA.
  *
+ * Pass `inDialog` to fill a HotspotDialog instead of docking to the right edge
+ * (supported by the 'text' and 'waypoint' variants).
+ *
  * Glass is explicitly permitted here because this panel floats
  * directly over the VR photographic background (surfaces.md rule).
  */
@@ -92,7 +95,7 @@ function OpenIcon() {
 }
 
 /* ── Text anchor panel (HTML content, resizable) ───────────────────────── */
-function TextPanel({ anchor, onClose }) {
+function TextPanel({ anchor, onClose, inDialog }) {
   const [width, setWidth]     = useState(340)
   const dragging              = useRef(false)
   const startX                = useRef(0)
@@ -126,8 +129,11 @@ function TextPanel({ anchor, onClose }) {
   }, [])
 
   return (
-    <aside className="vr-ap vr-ap--text" style={{ width }}>
-      <div className="vr-ap-resize-handle" onMouseDown={onMouseDown} />
+    <aside
+      className={`vr-ap vr-ap--text${inDialog ? ' vr-ap--dialog' : ''}`}
+      style={inDialog ? undefined : { width }}
+    >
+      {!inDialog && <div className="vr-ap-resize-handle" onMouseDown={onMouseDown} />}
       <button className="vr-ap-close" onClick={onClose} aria-label="Close">
         <IconX />
       </button>
@@ -167,9 +173,9 @@ function TextPanel({ anchor, onClose }) {
 }
 
 /* ── Shared panel shell ─────────────────────────────────────────────────── */
-function PanelShell({ type, onClose, children }) {
+function PanelShell({ type, onClose, inDialog, children }) {
   return (
-    <aside className={`vr-ap vr-ap--${type}`}>
+    <aside className={`vr-ap vr-ap--${type}${inDialog ? ' vr-ap--dialog' : ''}`}>
       <button className="vr-ap-close" onClick={onClose} aria-label="Close">
         <IconX />
       </button>
@@ -179,9 +185,9 @@ function PanelShell({ type, onClose, children }) {
 }
 
 /* ── Waypoint layout ────────────────────────────────────────────────────── */
-function WaypointPanel({ anchor, onClose }) {
+function WaypointPanel({ anchor, onClose, inDialog }) {
   return (
-    <PanelShell type="waypoint" onClose={onClose}>
+    <PanelShell type="waypoint" onClose={onClose} inDialog={inDialog}>
       <div className="vr-ap-kicker">
         <span className="vr-ap-type-dot" />
         <span className="vr-ap-type-label">Waypoint</span>
@@ -324,11 +330,11 @@ function InfoPanel({ anchor, onClose }) {
 }
 
 /* ── Public component ───────────────────────────────────────────────────── */
-export default function VRAnchorPanel({ anchor, onClose }) {
+export default function VRAnchorPanel({ anchor, onClose, inDialog = false }) {
   if (!anchor) return null
 
-  if (anchor.type === 'text')     return <TextPanel     anchor={anchor} onClose={onClose} />
-  if (anchor.type === 'waypoint') return <WaypointPanel anchor={anchor} onClose={onClose} />
+  if (anchor.type === 'text')     return <TextPanel     anchor={anchor} onClose={onClose} inDialog={inDialog} />
+  if (anchor.type === 'waypoint') return <WaypointPanel anchor={anchor} onClose={onClose} inDialog={inDialog} />
   if (anchor.type === 'image')    return <ImagePanel    anchor={anchor} onClose={onClose} />
   if (anchor.type === 'info')     return <InfoPanel     anchor={anchor} onClose={onClose} />
   return null

@@ -2,6 +2,7 @@ import { useMemo, useState } from 'react'
 import { EditorContent } from '@tiptap/react'
 import VRViewer from '../../shared/VRViewer'
 import VRAnchorPanel from '../../shared/VRAnchorPanel'
+import HotspotDialog from '../../shared/HotspotDialog'
 import RichContent from '../../shared/RichContent'
 import { resolveSceneUrl } from '../../shared/VRSceneRenderer'
 import Video360Viewer from '../../shared/Video360Viewer'
@@ -142,7 +143,11 @@ export default function PanelPreview({
         <VRViewer src={sceneSrc} hotspots={hotspots} polygonAnchors={polygonAnchors} editMode={editMode} onSceneClick={placementMode ? onSceneClick : undefined} onSceneReady={onViewerReady ? ({ getCameraDir }) => onViewerReady(getCameraDir) : undefined} initialLon={initialLon} initialLat={initialLat} />
         <div className="lpe-vr-label"><span className="lpe-vr-tag">360°</span>{panel.title}</div>
         <div className="lpe-vr-hint">Drag to look around · Scroll to zoom</div>
-        <VRAnchorPanel anchor={activeTextAnchor} onClose={onCloseAnchorPanel} />
+        {activeTextAnchor && (
+          <HotspotDialog label={activeTextAnchor.label} onClose={onCloseAnchorPanel}>
+            <VRAnchorPanel anchor={activeTextAnchor} onClose={onCloseAnchorPanel} inDialog />
+          </HotspotDialog>
+        )}
       </div>
     )
   }

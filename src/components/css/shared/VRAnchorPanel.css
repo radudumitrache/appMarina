@@ -587,6 +587,32 @@
   color: var(--text);
 }
 
+/* ── Inside HotspotDialog: fill the window instead of docking right ───── */
+.vr-ap.vr-ap--dialog {
+  position: static;
+  width: 100%;
+  max-width: none;
+  height: 100%;
+  border-left: none;
+  background: transparent;
+  animation: none;
+}
+.vr-ap--dialog .vr-ap-close {
+  position: sticky;
+  top: 0;
+  align-self: flex-end;
+  flex-shrink: 0;
+  margin: -32px -12px 0 0;
+  background: var(--surface-1);
+}
+.vr-ap--dialog .vr-ap-html-body img,
+.vr-ap--dialog .vr-ap-html-body video,
+.vr-ap--dialog .vr-ap-body img {
+  max-height: 60vh;
+  margin-left: auto;
+  margin-right: auto;
+}
+
 /* ─── Light theme ────────────────────────────────────────────────────────── */
 [data-theme="light"] .vr-ap {
   background: rgba(242, 247, 252, 0.92);
