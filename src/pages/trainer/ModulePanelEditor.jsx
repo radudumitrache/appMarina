@@ -36,6 +36,7 @@ export default function ModulePanelEditor() {
     activeTextAnchor, setActiveTextAnchor,
     panel,
     handleAnchorsChange,
+    handleDocumentsChange,
     handleAddPanel,
     handleSavePanel,
     handleDeletePanel,
@@ -223,6 +224,7 @@ const [lookDir,          setLookDir]          = useState({ lon: 0, lat: 0 })
           departmentLabel={departmentLabel}
           panels={panels}
           onAnchorsChange={handleAnchorsChange}
+          onDocumentsChange={handleDocumentsChange}
           focusAnchor={focusAnchor}
           onEnterPlacement={handleEnterPlacement}
           newAnchorPlacement={newAnchorPlacement}

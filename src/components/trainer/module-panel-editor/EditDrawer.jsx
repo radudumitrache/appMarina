@@ -161,7 +161,7 @@ export default function EditDrawer({
   showHtml, rawHtml, onRawHtmlChange, onToggleHtml,
   onDrawerWidthChange,
   onSave, onClose, saving, moduleId, departmentId, departmentLabel, panels,
-  onAnchorsChange, focusAnchor, onEnterPlacement,
+  onAnchorsChange, onDocumentsChange, focusAnchor, onEnterPlacement,
   newAnchorPlacement, onNewAnchorSaved,
   newPolyPlacement, onNewPolySaved,
   newPolyPoint, onNewPolyPointSaved,
@@ -186,14 +186,14 @@ export default function EditDrawer({
   const [mediaMode,      setMediaMode]      = useState(null)
   const [scenePickerOpen, setScenePickerOpen] = useState(false)
 
-  const [panelDocs,      setPanelDocs]      = useState(panel.documents ?? [])
+  const panelDocs = panel.documents ?? []
   const [docUploading,   setDocUploading]   = useState(false)
 
   const handleDocUpload = async (fileData) => {
     setDocUploading(true)
     try {
       const res = await createPanelDocument(moduleId, panel.id, fileData)
-      setPanelDocs(prev => [...prev, res.data])
+      onDocumentsChange(panel.id, docs => [...docs, res.data])
     } finally {
       setDocUploading(false)
     }
@@ -201,7 +201,7 @@ export default function EditDrawer({
 
   const handleDocDelete = async (docId) => {
     await deletePanelDocument(moduleId, panel.id, docId)
-    setPanelDocs(prev => prev.filter(d => d.id !== docId))
+    onDocumentsChange(panel.id, docs => docs.filter(d => d.id !== docId))
   }
   const dragStartX     = useRef(0)
   const dragStartWidth = useRef(0)

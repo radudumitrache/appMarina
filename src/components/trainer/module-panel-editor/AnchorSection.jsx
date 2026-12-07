@@ -398,12 +398,20 @@ export default function AnchorSection({
     }
   }, [form?.anchor?.id, form?.type])
 
+  // Write attachment changes into the anchor lists too, so reopening an anchor keeps them
+  function updateDocsInList(setAnchors, anchorId, update) {
+    setAnchors(prev => prev.map(a =>
+      a.id !== anchorId ? a : { ...a, documents: update(a.documents ?? []) }
+    ))
+  }
+
   const handleAnchorDocUpload = async (fileData) => {
     if (!form?.anchor) return
     setDocUploading(true)
     try {
       const res = await createAnchorDocument(moduleId, panelId, form.anchor.id, fileData)
       setAnchorDocs(prev => [...prev, res.data])
+      updateDocsInList(setTextAnchors, form.anchor.id, docs => [...docs, res.data])
     } finally {
       setDocUploading(false)
     }
@@ -413,6 +421,7 @@ export default function AnchorSection({
     if (!form?.anchor) return
     await deleteAnchorDocument(moduleId, panelId, form.anchor.id, docId)
     setAnchorDocs(prev => prev.filter(d => d.id !== docId))
+    updateDocsInList(setTextAnchors, form.anchor.id, docs => docs.filter(d => d.id !== docId))
   }
 
   useEffect(() => {
@@ -626,6 +635,7 @@ export default function AnchorSection({
     try {
       const res = await createPolygonAnchorDocument(moduleId, panelId, polyForm.anchor.id, fileData)
       setPolyDocs(prev => [...prev, res.data])
+      updateDocsInList(setPolyAnchors, polyForm.anchor.id, docs => [...docs, res.data])
     } finally {
       setPolyDocUploading(false)
     }
@@ -635,6 +645,7 @@ export default function AnchorSection({
     if (!polyForm?.anchor) return
     await deletePolygonAnchorDocument(moduleId, panelId, polyForm.anchor.id, docId)
     setPolyDocs(prev => prev.filter(d => d.id !== docId))
+    updateDocsInList(setPolyAnchors, polyForm.anchor.id, docs => docs.filter(d => d.id !== docId))
   }
 
   function openEditPoint(pt) {

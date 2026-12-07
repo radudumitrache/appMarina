@@ -66,6 +66,13 @@ export function usePanelEditor(moduleId, initialModule) {
     ))
   }
 
+  // Keep attachments in panels state, so they're still there after switching panels
+  function handleDocumentsChange(panelId, update) {
+    setPanels(prev => prev.map(p =>
+      p.id !== panelId ? p : { ...p, documents: update(p.documents ?? []) }
+    ))
+  }
+
   /* â”€â”€ Panel CRUD â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
   async function handleAddPanel(type) {
     setAddMenuOpen(false)
@@ -193,6 +200,7 @@ export function usePanelEditor(moduleId, initialModule) {
     panel,
     // handlers
     handleAnchorsChange,
+    handleDocumentsChange,
     handleAddPanel,
     handleSavePanel,
     handleDeletePanel,

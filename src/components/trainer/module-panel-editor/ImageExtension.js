@@ -16,6 +16,12 @@ const Image = TiptapImage.extend({
     }
   },
 
+  // Library images are saved with data-media-id and no src, which the stock
+  // `img[src]` rule skips — without this they vanish when content is reloaded.
+  parseHTML() {
+    return [{ tag: 'img[data-media-id]' }, ...(this.parent?.() ?? [])]
+  },
+
   addNodeView() {
     return ReactNodeViewRenderer(ImageNodeView)
   },
