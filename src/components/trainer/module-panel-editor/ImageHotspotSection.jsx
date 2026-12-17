@@ -83,7 +83,8 @@ export default function ImageHotspotSection({
                 onClick={() => setActiveHotspot(h.id)}
               >
                 <span className="ihs-num">{i + 1}</span>
-                <span className="ihs-name">{h.title || 'Untitled hotspot'}</span>
+                <span className="ihs-name">{h.title || (h.type === 'polygon' ? 'Untitled area' : 'Untitled hotspot')}</span>
+                {h.type === 'polygon' && <span className="ihs-kind">Area</span>}
               </button>
             ))}
           </div>

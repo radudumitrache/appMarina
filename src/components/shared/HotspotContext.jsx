@@ -1,4 +1,5 @@
 import { createContext, useContext } from 'react'
+import { isPolygon } from './hotspotGeometry'
 
 /**
  * Data the hotspot images inside a text panel need but can't carry in the HTML:
@@ -17,7 +18,9 @@ export function parseHotspots(raw) {
   if (!raw) return []
   try {
     const list = JSON.parse(raw)
-    return Array.isArray(list) ? list.filter(h => h && Number.isFinite(Number(h.id))) : []
+    return Array.isArray(list)
+      ? list.filter(h => h && Number.isFinite(Number(h.id)) && (h.type !== 'polygon' || isPolygon(h)))
+      : []
   } catch {
     return []
   }

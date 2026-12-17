@@ -183,3 +183,11 @@
 
 .ihs-editor { display: flex; flex-direction: column; gap: 8px; }
 .ihs-remove { align-self: flex-start; color: var(--error); }
+.ihs-kind {
+  margin-left: auto;
+  flex: none;
+  font-family: var(--font-mono, monospace);
+  font-size: 10px;
+  text-transform: uppercase;
+  color: var(--text-3);
+}

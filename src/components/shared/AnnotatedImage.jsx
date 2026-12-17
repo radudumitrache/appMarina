@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { resolveMediaUrl } from '../../utils/resolveMediaSrc'
 import AnchorPopup from './AnchorPopup'
 import { useHotspotContext } from './HotspotContext'
+import { isPolygon, pointsToSvg } from './hotspotGeometry'
 import '../css/shared/AnnotatedImage.css'
 
 /**
@@ -37,6 +38,22 @@ export default function AnnotatedImage({ mediaId, src, alt, hotspots }) {
   return (
     <span className="ai-stage">
       <img className="ai-img" src={url} alt={alt || ''} />
+      {hotspots.some(isPolygon) && (
+        <svg className="ai-areas" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden={false}>
+          {hotspots.map((h, i) => isPolygon(h) && (
+            <polygon
+              key={h.id}
+              className={`ai-area${visited?.has(Number(h.id)) ? ' ai-area--visited' : ''}`}
+              points={pointsToSvg(h.points)}
+              tabIndex={0}
+              role="button"
+              aria-label={h.title || `Area ${i + 1}`}
+              onClick={() => openHotspot(h)}
+              onKeyDown={e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openHotspot(h) } }}
+            />
+          ))}
+        </svg>
+      )}
       {hotspots.map((h, i) => {
         const seen = visited?.has(Number(h.id))
         return (
