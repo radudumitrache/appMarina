@@ -1,7 +1,21 @@
+import { useMemo } from 'react'
 import RichContent from '../../shared/RichContent'
+import { HotspotProvider, hotspotIdsInHtml } from '../../shared/HotspotContext'
 import '../../css/crew/module-reader/TextPanel.css'
 
-export default function TextPanel({ panel, panels, panelIdx, onPanelChange }) {
+export default function TextPanel({ panel, panels, panelIdx, onPanelChange, interactions, onInteract }) {
+  const body = panel.text_content?.body
+  const hotspotIds = useMemo(() => hotspotIdsInHtml(body), [body])
+  const visited = useMemo(
+    () => new Set(hotspotIds.filter(hid => interactions?.has(`${panel.id}:image:${hid}`))),
+    [hotspotIds, interactions, panel.id],
+  )
+  const hotspotCtx = useMemo(() => ({
+    documents: panel.image_hotspot_documents ?? {},
+    visited: interactions ? visited : null,
+    onVisit: onInteract ? (hid => onInteract('image', hid)) : null,
+  }), [panel.image_hotspot_documents, interactions, visited, onInteract])
+
   return (
     <div className="lr-text-layout">
       <aside className="lr-text-sidebar">
@@ -27,7 +41,14 @@ export default function TextPanel({ panel, panels, panelIdx, onPanelChange }) {
 
       <main className="lr-text-main">
         <h1 className="lr-text-heading">{panel.title}</h1>
-        <RichContent className="lr-text-body lr-prose" html={panel.text_content?.body} />
+        {hotspotIds.length > 0 && interactions && (
+          <div className="lr-hotspot-count" aria-live="polite">
+            {visited.size} / {hotspotIds.length} hotspots explored
+          </div>
+        )}
+        <HotspotProvider value={hotspotCtx}>
+          <RichContent className="lr-text-body lr-prose" html={body} />
+        </HotspotProvider>
         {panel.documents?.length > 0 && (
           <div className="lr-panel-docs">
             <div className="lr-panel-docs-label">Attachments</div>

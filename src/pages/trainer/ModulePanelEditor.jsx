@@ -4,6 +4,8 @@ import { useEditor }          from '@tiptap/react'
 import StarterKit              from '@tiptap/starter-kit'
 import Image                   from '../../components/trainer/module-panel-editor/ImageExtension'
 import Video                   from '../../components/trainer/module-panel-editor/VideoExtension'
+import AnnotatedImage          from '../../components/trainer/module-panel-editor/AnnotatedImageExtension'
+import { HotspotProvider }     from '../../components/shared/HotspotContext'
 import { usePanelEditor }     from '../../components/trainer/module-panel-editor/usePanelEditor'
 import { usePlacement }       from '../../components/trainer/module-panel-editor/usePlacement'
 import PanelPreview           from '../../components/trainer/module-panel-editor/PanelPreview'
@@ -37,6 +39,7 @@ export default function ModulePanelEditor() {
     panel,
     handleAnchorsChange,
     handleDocumentsChange,
+    handleHotspotDocumentsChange,
     handleAddPanel,
     handleSavePanel,
     handleDeletePanel,
@@ -62,7 +65,7 @@ const [lookDir,          setLookDir]          = useState({ lon: 0, lat: 0 })
 
   // Editor lives here so it persists across drawer open/close
   const editor = useEditor({
-    extensions: [StarterKit, Image.configure({ inline: false, allowBase64: false }), Video],
+    extensions: [StarterKit, Image.configure({ inline: false, allowBase64: false }), Video, AnnotatedImage],
     content: '',
     editable: false,
     editorProps: {
@@ -145,6 +148,7 @@ const [lookDir,          setLookDir]          = useState({ lon: 0, lat: 0 })
       {panels.length === 0 ? (
         <div className="lpe-state"><span>No panels yet. Add a panel below.</span></div>
       ) : (
+        <HotspotProvider value={{ documents: panel?.image_hotspot_documents ?? {}, visited: null, onVisit: null }}>
         <PanelPreview
           panel={panel}
           editor={editor}
@@ -171,6 +175,7 @@ const [lookDir,          setLookDir]          = useState({ lon: 0, lat: 0 })
             if (idx !== -1) { setLookDir({ lon: anchor.target_lon ?? 0, lat: anchor.target_lat ?? 0 }); setPanelIdx(idx) }
           }}
         />
+        </HotspotProvider>
       )}
 
       <TopBar
@@ -225,6 +230,7 @@ const [lookDir,          setLookDir]          = useState({ lon: 0, lat: 0 })
           panels={panels}
           onAnchorsChange={handleAnchorsChange}
           onDocumentsChange={handleDocumentsChange}
+          onHotspotDocumentsChange={handleHotspotDocumentsChange}
           focusAnchor={focusAnchor}
           onEnterPlacement={handleEnterPlacement}
           newAnchorPlacement={newAnchorPlacement}

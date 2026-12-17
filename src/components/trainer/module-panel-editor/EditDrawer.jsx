@@ -5,6 +5,7 @@ import Video360Picker from './Video360Picker'
 import MediaInsertModal from './MediaInsertModal'
 import AnchorSection from './AnchorSection'
 import DocumentSection from './DocumentSection'
+import ImageHotspotSection from './ImageHotspotSection'
 import { IconClose } from './LPEIcons'
 import { useAuth } from '../../../auth/AuthContext'
 import { createPanelDocument, deletePanelDocument } from '../../../api/modules'
@@ -141,6 +142,19 @@ const TOOLBAR_GROUPS = [
         on:  () => false,
       },
       {
+        key: 'himg', title: 'Insert an image you can pin hotspots on',
+        icon: (
+          <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round">
+            <rect x="1" y="3" width="14" height="10" rx="1.5"/>
+            <circle cx="10.5" cy="7.5" r="2"/>
+            <circle cx="10.5" cy="7.5" r="0.5" fill="currentColor"/>
+          </svg>
+        ),
+        shortLabel: 'Hotspot image',
+        act: null,
+        on:  () => false,
+      },
+      {
         key: 'vid', title: 'Insert video',
         icon: (
           <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round">
@@ -161,7 +175,7 @@ export default function EditDrawer({
   showHtml, rawHtml, onRawHtmlChange, onToggleHtml,
   onDrawerWidthChange,
   onSave, onClose, saving, moduleId, departmentId, departmentLabel, panels,
-  onAnchorsChange, onDocumentsChange, focusAnchor, onEnterPlacement,
+  onAnchorsChange, onDocumentsChange, onHotspotDocumentsChange, focusAnchor, onEnterPlacement,
   newAnchorPlacement, onNewAnchorSaved,
   newPolyPlacement, onNewPolySaved,
   newPolyPoint, onNewPolyPointSaved,
@@ -224,7 +238,9 @@ export default function EditDrawer({
   // â”€â”€ Media insert â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
   const handleMediaInsert = (mediaId, type) => {
     if (editor) {
-      if (type === 'image') {
+      if (type === 'image' && mediaMode === 'hotspot-image') {
+        editor.chain().focus().setAnnotatedImage({ mediaId, alt: '' }).run()
+      } else if (type === 'image') {
         editor.chain().focus().setImage({ mediaId, alt: '' }).run()
       } else {
         editor.chain().focus().setVideo({ mediaId, controls: true, style: 'max-width:100%;' }).run()
@@ -333,6 +349,7 @@ export default function EditDrawer({
                           onMouseDown={e => e.preventDefault()}
                           onClick={() => {
                             if (item.key === 'img') { setMediaMode('image'); return }
+                            if (item.key === 'himg') { setMediaMode('hotspot-image'); return }
                             if (item.key === 'vid') { setMediaMode('video'); return }
                             editor && item.act(editor)
                           }}
@@ -354,6 +371,19 @@ export default function EditDrawer({
               <p className="lpe-html-hint">HTML source is shown in the main view.</p>
             )}
           </div>
+        )}
+
+        {/* Hotspots of the selected hotspot image */}
+        {panel.type === 'text' && !showHtml && editor && (
+          <ImageHotspotSection
+            editor={editor}
+            moduleId={moduleId}
+            panelId={panel.id}
+            documents={panel.image_hotspot_documents}
+            onDocumentsChange={onHotspotDocumentsChange}
+            departmentId={departmentId}
+            isAdmin={isAdmin}
+          />
         )}
 
         {/* 360° video picker */}
@@ -478,7 +508,8 @@ export default function EditDrawer({
 
       {mediaMode && (
         <MediaInsertModal
-          initialMode={mediaMode}
+          initialMode={mediaMode === 'video' ? 'video' : 'image'}
+          imageOnly={mediaMode === 'hotspot-image'}
           departmentId={departmentId}
           folderLabel={departmentLabel}
           onInsert={handleMediaInsert}

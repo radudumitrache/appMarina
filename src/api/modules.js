@@ -44,6 +44,10 @@ export const listPanelDocuments   = (moduleId, panelId)              => api.get(
 export const createPanelDocument  = (moduleId, panelId, data)        => api.post(`/modules/${moduleId}/panels/${panelId}/documents/`, data)
 export const deletePanelDocument  = (moduleId, panelId, docId)       => api.delete(`/modules/${moduleId}/panels/${panelId}/documents/${docId}/`)
 
+// Image hotspot attachments (hotspots on images inside text panels; the hotspot itself lives in the panel HTML)
+export const createImageHotspotDocument = (moduleId, panelId, hotspotId, data)  => api.post(`/modules/${moduleId}/panels/${panelId}/image-hotspots/${hotspotId}/documents/`, data)
+export const deleteImageHotspotDocument = (moduleId, panelId, hotspotId, docId) => api.delete(`/modules/${moduleId}/panels/${panelId}/image-hotspots/${hotspotId}/documents/${docId}/`)
+
 // Text Anchor Documents (admin upload, all roles read)
 export const listAnchorDocuments  = (moduleId, panelId, anchorId)              => api.get(`/modules/${moduleId}/panels/${panelId}/text-anchors/${anchorId}/documents/`)
 export const createAnchorDocument = (moduleId, panelId, anchorId, data)        => api.post(`/modules/${moduleId}/panels/${panelId}/text-anchors/${anchorId}/documents/`, data)

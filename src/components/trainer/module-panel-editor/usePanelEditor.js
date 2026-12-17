@@ -31,6 +31,15 @@ export function usePanelEditor(moduleId, initialModule) {
   const [addMenuOpen,      setAddMenuOpen]      = useState(false)
   const [activeTextAnchor, setActiveTextAnchor] = useState(null)
 
+  // Attachments of image hotspots, keyed by hotspot id
+  function handleHotspotDocumentsChange(panelId, hotspotId, update) {
+    setPanels(prev => prev.map(p => {
+      if (p.id !== panelId) return p
+      const all = p.image_hotspot_documents ?? {}
+      return { ...p, image_hotspot_documents: { ...all, [hotspotId]: update(all[hotspotId] ?? all[String(hotspotId)] ?? []) } }
+    }))
+  }
+
   /* â”€â”€ Fetch â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
   useEffect(() => {
     setLoading(true)
@@ -201,6 +210,7 @@ export function usePanelEditor(moduleId, initialModule) {
     // handlers
     handleAnchorsChange,
     handleDocumentsChange,
+    handleHotspotDocumentsChange,
     handleAddPanel,
     handleSavePanel,
     handleDeletePanel,

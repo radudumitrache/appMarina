@@ -220,6 +220,8 @@ export default function ModuleReader() {
           panels={panels}
           panelIdx={panelIdx}
           onPanelChange={setPanelIdx}
+          interactions={interactions}
+          onInteract={(type, anchorId) => recordInteraction(panel.id, type, anchorId)}
         />
       ) : panel?.type === 'vr_tour' ? (
         <VRPanel

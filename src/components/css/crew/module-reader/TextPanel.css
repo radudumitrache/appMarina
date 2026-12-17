@@ -376,3 +376,15 @@
   .lr-panel-doc-item { flex-wrap: wrap; gap: 8px; }
   .lr-panel-doc-name { min-width: 100%; }
 }
+
+.lr-hotspot-count {
+  display: inline-block;
+  margin-bottom: 16px;
+  padding: 4px 10px;
+  font-family: var(--font-mono, monospace);
+  font-size: 12px;
+  color: var(--text-2);
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+}
