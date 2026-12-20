@@ -57,7 +57,8 @@ export default function TestReview() {
     )
   }
 
-  const panels      = buildReviewPanels(test, submission)
+  // The answer key comes with the crew member's own submission (GET /tests/<id>/ no longer carries it)
+  const panels      = buildReviewPanels({ ...test, panels: submission.test_panels ?? test.panels }, submission)
   const grade       = submission.grade
   const submittedAt = new Date(submission.submitted_at).toLocaleDateString('en-US', {
     month: 'long', day: 'numeric', year: 'numeric',

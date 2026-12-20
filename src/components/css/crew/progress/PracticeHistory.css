@@ -1,0 +1,19 @@
+.ph-empty { margin: 0; font-size: 13px; color: var(--text-2); }
+
+.ph-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+.ph-row {
+  display: flex; align-items: center; gap: 14px;
+  padding: 10px 14px;
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+}
+.ph-score { flex: none; min-width: 52px; font-family: var(--font-mono); font-size: 14px; font-weight: 600; }
+.ph-body { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.ph-tests { font-size: 13px; color: var(--text); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ph-date { font-size: 12px; color: var(--text-3); }
+.ph-pct { font-family: var(--font-mono); font-size: 12px; }
+.ph-score.grade--pass, .ph-pct.grade--pass { color: var(--success); }
+.ph-score.grade--good, .ph-pct.grade--good { color: var(--accent); }
+.ph-score.grade--warn, .ph-pct.grade--warn { color: var(--gold); }
+.ph-score.grade--fail, .ph-pct.grade--fail { color: var(--error); }

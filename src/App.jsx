@@ -13,6 +13,7 @@ const CrewModules         = lazy(() => import('./pages/crew/Modules'))
 const CrewModuleReader    = lazy(() => import('./pages/crew/ModuleReader'))
 const CrewTests           = lazy(() => import('./pages/crew/Tests'))
 const CrewTestTaker       = lazy(() => import('./pages/crew/TestTaker'))
+const CrewPracticeTest    = lazy(() => import('./pages/crew/PracticeTest'))
 const CrewProgress        = lazy(() => import('./pages/crew/Progress'))
 const CrewTestReview      = lazy(() => import('./pages/crew/TestReview'))
 const CrewMyClass         = lazy(() => import('./pages/crew/MyClass'))
@@ -63,6 +64,7 @@ function PageShell() {
           <Route path="/crew/modules/:id" element={<PrivateRoute allowedRoles={['crew']}><CrewModuleReader /></PrivateRoute>} />
           <Route path="/crew/tests/:id" element={<PrivateRoute allowedRoles={['crew']}><CrewTestTaker /></PrivateRoute>} />
           <Route path="/crew/tests"     element={<Navigate to="/crew/modules" replace />} />
+          <Route path="/crew/practice"  element={<PrivateRoute allowedRoles={['crew']}><CrewPracticeTest /></PrivateRoute>} />
           <Route path="/crew/progress"  element={<PrivateRoute allowedRoles={['crew']}><CrewProgress /></PrivateRoute>} />
           <Route path="/crew/tests/:id/review" element={<PrivateRoute allowedRoles={['crew']}><CrewTestReview /></PrivateRoute>} />
           <Route path="/crew/submissions/:submissionId/review" element={<PrivateRoute allowedRoles={['crew']}><CrewTestReview /></PrivateRoute>} />

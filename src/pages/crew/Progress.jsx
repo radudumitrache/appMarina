@@ -8,6 +8,8 @@ import CoursesProgress    from '../../components/crew/progress/CoursesProgress'
 import TestResults        from '../../components/crew/progress/TestResults'
 import ActivityFeed       from '../../components/crew/progress/ActivityFeed'
 import DiplomasSection    from '../../components/crew/progress/DiplomasSection'
+import PracticeHistory    from '../../components/crew/progress/PracticeHistory'
+import { getPracticeHistory } from '../../api/practice'
 import { getProgress, getCourseProgress, getTestResults, getActivity } from '../../api/progress'
 import { getMyDiplomas } from '../../api/departments'
 import { getMe }         from '../../api/users'
@@ -25,6 +27,7 @@ export default function Progress() {
   const [testResults, setTestResults] = useState([])
   const [activity,    setActivity]    = useState([])
   const [diplomas,    setDiplomas]    = useState([])
+  const [practice,    setPractice]    = useState([])
   const [studentName, setStudentName] = useState('')
   const [loading,     setLoading]     = useState(true)
 
@@ -36,7 +39,9 @@ export default function Progress() {
       getActivity(),
       getMyDiplomas(),
       getMe(),
-    ]).then(([progResult, coursesResult, testsResult, actResult, dipResult, meResult]) => {
+      getPracticeHistory(),
+    ]).then(([progResult, coursesResult, testsResult, actResult, dipResult, meResult, practiceResult]) => {
+      if (practiceResult.status === 'fulfilled') setPractice(practiceResult.value.data ?? [])
       if (progResult.status === 'fulfilled') setSummary(progResult.value.data)
       if (coursesResult.status === 'fulfilled') setCourses(coursesResult.value.data ?? [])
       if (testsResult.status === 'fulfilled') {
@@ -135,6 +140,10 @@ export default function Progress() {
               else if (item.type === 'test' && item.refId) navigate(`/crew/submissions/${item.refId}/review`)
             }}
           />
+        </div>
+
+        <div className="progress-screen">
+          <PracticeHistory attempts={practice} onPractice={() => navigate('/crew/practice')} />
         </div>
 
         {diplomas.length > 0 && (

@@ -395,7 +395,7 @@ function VRAnchorInput({ anchor, value, onChange }) {
   return null
 }
 
-function ExercisePanel({ panel, answers, setAnswer }) {
+export function ExercisePanel({ panel, answers, setAnswer }) {
   const exercises = panel.exercise_content?.exercises ?? []
 
   return (
