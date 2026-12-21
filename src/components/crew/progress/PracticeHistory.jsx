@@ -24,7 +24,9 @@ export default function PracticeHistory({ attempts, onPractice }) {
       ) : (
         <ul className="ph-list">
           {attempts.slice(0, 10).map(a => {
-            const pct = a.total ? Math.round((a.score / a.total) * 100) : 0
+            const pending = a.pending ?? 0
+            const marked = a.total - pending
+            const pct = marked ? Math.round((a.score / marked) * 100) : 0
             return (
               <li key={a.id} className="ph-row">
                 <span className={`ph-score ${gradeClass(pct)}`}>{a.score}/{a.total}</span>
@@ -32,7 +34,9 @@ export default function PracticeHistory({ attempts, onPractice }) {
                   <span className="ph-tests">{a.tests.join(', ') || 'Practice test'}</span>
                   <span className="ph-date">{formatDate(a.submitted_at)}</span>
                 </span>
-                <span className={`ph-pct ${gradeClass(pct)}`}>{pct}%</span>
+                {pending > 0
+                  ? <span className="ph-pct">{pending} pending</span>
+                  : <span className={`ph-pct ${gradeClass(pct)}`}>{pct}%</span>}
               </li>
             )
           })}

@@ -47,3 +47,6 @@
 .pr-label { display: inline-block; min-width: 130px; font-size: 11px; text-transform: uppercase; color: var(--text-3); }
 
 .pr-actions { display: flex; justify-content: space-between; gap: 12px; }
+
+.pr-item--pending { border-left-color: var(--gold); }
+.pr-item--pending .pr-badge { color: var(--gold); }

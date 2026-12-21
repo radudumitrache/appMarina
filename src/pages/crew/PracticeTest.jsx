@@ -21,9 +21,17 @@ function buildAnswers(questions, answers) {
       if (val) list.push({ exercise: q.id, text_answer: val })
     } else if (q.type === 'arrange') {
       if (Array.isArray(val) && val.length) list.push({ exercise: q.id, text_answer: val.join(',') })
+    } else if (q.type === 'short' || q.type === 'argument') {
+      if (typeof val === 'string' && val.trim()) list.push({ exercise: q.id, text_answer: val })
     }
   }
   return list
+}
+
+// Every ordinary test plus the first department pool (only one pool can be drawn from at a time).
+function defaultSelection(sources) {
+  const firstPool = sources.find(t => t.kind === 'pool')
+  return new Set(sources.filter(t => t.kind === 'test' || t === firstPool).map(t => t.id))
 }
 
 export default function PracticeTest() {
@@ -41,7 +49,7 @@ export default function PracticeTest() {
     getPracticePool()
       .then(res => {
         setPool(res.data)
-        setSelected(new Set(res.data.map(t => t.id)))
+        setSelected(defaultSelection(res.data))
       })
       .catch(() => { setPool([]); setError('Could not load your tests.') })
   }, [])
@@ -51,10 +59,21 @@ export default function PracticeTest() {
     [pool, selected],
   )
 
+  const selectedPool = (pool ?? []).find(t => t.kind === 'pool' && selected.has(t.id))
+  const drawSize = selectedPool?.draw_size ?? COUNT
+
   function toggle(id) {
     setSelected(prev => {
       const next = new Set(prev)
-      next.has(id) ? next.delete(id) : next.add(id)
+      if (next.has(id)) {
+        next.delete(id)
+      } else {
+        next.add(id)
+        // only one department pool at a time
+        if (pool.find(t => t.id === id)?.kind === 'pool') {
+          pool.filter(t => t.kind === 'pool' && t.id !== id).forEach(t => next.delete(t.id))
+        }
+      }
       return next
     })
   }
@@ -63,8 +82,7 @@ export default function PracticeTest() {
     setBusy(true)
     setError('')
     try {
-      const allSelected = selected.size === pool.length
-      const res = await startPractice(allSelected ? [] : [...selected], COUNT)
+      const res = await startPractice([...selected], COUNT)
       setAttempt(res.data)
       setAnswers({})
       setResult(null)
@@ -101,7 +119,7 @@ export default function PracticeTest() {
           <button className="pp-back" onClick={() => navigate('/crew/modules')}>← Courses</button>
           <h1 className="pp-title">Practice test</h1>
           <p className="pp-sub">
-            {COUNT} random questions from the tests you have access to. Practice runs don't affect your grades.
+            Random questions from your classes. Practice runs don't affect your official grades.
           </p>
         </header>
 
@@ -111,15 +129,15 @@ export default function PracticeTest() {
           pool === null ? <p className="pp-note">Loading…</p> :
           pool.length === 0 ? (
             <p className="pp-note">
-              There are no questions to practise with yet. Practice questions come from published tests in your classes
-              (multiple choice, true/false, gap fill and arrange).
+              There are no questions to practise with yet. Practice questions come from your department's question pool,
+              or from the published tests in your classes.
             </p>
           ) : (
             <section className="pp-card">
               <div className="pp-card-head">
                 <span className="pp-card-title">Draw questions from</span>
                 <div className="pp-links">
-                  <button className="pp-link" onClick={() => setSelected(new Set(pool.map(t => t.id)))}>Select all</button>
+                  <button className="pp-link" onClick={() => setSelected(defaultSelection(pool))}>Select all</button>
                   <button className="pp-link" onClick={() => setSelected(new Set())}>Select none</button>
                 </div>
               </div>
@@ -128,18 +146,23 @@ export default function PracticeTest() {
                   <li key={t.id}>
                     <label className="pp-test">
                       <input type="checkbox" checked={selected.has(t.id)} onChange={() => toggle(t.id)} />
-                      <span className="pp-test-title">{t.title}</span>
-                      <span className="pp-test-count">{t.question_count} questions</span>
+                      <span className="pp-test-title">
+                        {t.title}
+                        {t.kind === 'pool' && <span className="pp-tag">Question pool</span>}
+                      </span>
+                      <span className="pp-test-count">
+                        {t.question_count} questions{t.correction_count > 0 ? ` · ${t.correction_count} trainer-marked` : ''}
+                      </span>
                     </label>
                   </li>
                 ))}
               </ul>
               <div className="pp-actions">
                 <span className="pp-note">
-                  {available === 0 ? 'Select at least one test.' : `${Math.min(COUNT, available)} of ${available} available questions will be used.`}
+                  {available === 0 ? 'Select at least one test.' : `${Math.min(drawSize, available)} of ${available} available questions will be used.`}
                 </span>
                 <button className="pp-btn pp-btn--primary" disabled={busy || available === 0} onClick={handleStart}>
-                  {busy ? 'Starting…' : `Start practice (${Math.min(COUNT, available) || COUNT} questions)`}
+                  {busy ? 'Starting…' : `Start practice (${Math.min(drawSize, available) || drawSize} questions)`}
                 </button>
               </div>
             </section>

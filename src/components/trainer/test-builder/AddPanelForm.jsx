@@ -10,6 +10,7 @@ export default function AddPanelForm({
   onTypeChange,
   onTitleChange,
   onSubmit,
+  exerciseOnly = false,
 }) {
   if (!addingPanel) {
     return (
@@ -26,7 +27,7 @@ export default function AddPanelForm({
     <div className="tb-add-q-panel">
       <span className="tb-add-q-label">Panel type</span>
       <div className="tb-q-type-picker">
-        {PANEL_TYPES.map(t => (
+        {(exerciseOnly ? PANEL_TYPES.filter(t => t.id === 'exercise') : PANEL_TYPES).map(t => (
           <button
             key={t.id}
             className={`tb-q-type-btn ${newPanelType === t.id ? 'tb-q-type-btn--active' : ''}`}

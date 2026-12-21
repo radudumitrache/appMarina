@@ -9,6 +9,7 @@ import ModulesCoursesTab from '../../components/trainer/class-detail/ModulesCour
 import AnnouncementsTab from '../../components/trainer/class-detail/AnnouncementsTab'
 import ClassFormModal from '../../components/trainer/classes/ClassFormModal'
 import DeleteConfirmModal from '../../components/admin/classes/DeleteConfirmModal'
+import PracticeCorrections from '../../components/trainer/class-detail/PracticeCorrections'
 import ClassDetailSkeleton from '../../components/trainer/class-detail/ClassDetailSkeleton'
 import { useClassData } from '../../components/trainer/class-detail/useClassData'
 import { useClassEdit } from '../../components/trainer/class-detail/useClassEdit'
@@ -92,6 +93,8 @@ export default function DepartmentDetail() {
               coursesTotal={coursesTotal}
               subject={cls.subject}
             />
+
+            <PracticeCorrections departmentId={id} />
 
             <ClassTabBar
               tab={tab}

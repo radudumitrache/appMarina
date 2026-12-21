@@ -30,7 +30,8 @@ export default function TestEditorMain({
   vrBasePath,
   allowPublic = false,
 }) {
-  const canAddPanels = allowPublic || hasClass
+  const isPool = Boolean(testDetail.is_practice_pool)
+  const canAddPanels = isPool || allowPublic || hasClass
 
   return (
     <main className="tb-main" key={selectedId}>
@@ -41,16 +42,23 @@ export default function TestEditorMain({
         saving={saving}
       />
 
-      <TestMetaRow
-        selected={testDetail}
-        panelCount={panels.length}
-        classes={classes}
-        allCourses={allCourses}
-        onCourseUpdate={onCourseUpdate}
-        organisations={organisations}
-        onUpdate={onMetaUpdate}
-        allowPublic={allowPublic}
-      />
+      {isPool ? (
+        <p className="tb-pool-note">
+          These questions feed students' random tests for this department. Short-answer and argument
+          questions are corrected by the department trainer; everything else is marked automatically.
+        </p>
+      ) : (
+        <TestMetaRow
+          selected={testDetail}
+          panelCount={panels.length}
+          classes={classes}
+          allCourses={allCourses}
+          onCourseUpdate={onCourseUpdate}
+          organisations={organisations}
+          onUpdate={onMetaUpdate}
+          allowPublic={allowPublic}
+        />
+      )}
 
       <div className="tb-divider" />
 
@@ -99,6 +107,7 @@ export default function TestEditorMain({
           onTypeChange={onTypeChange}
           onTitleChange={onTitleChange}
           onSubmit={onAddPanel}
+          exerciseOnly={isPool}
         />
       )}
     </main>

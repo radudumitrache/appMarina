@@ -41,3 +41,8 @@ export const updateCourseDiploma = (cid, did, data) => api.patch(`/courses/${cid
 export const deleteCourseDiploma = (cid, did)       => api.delete(`/courses/${cid}/diplomas/${did}/`)
 export const awardCourseDiploma  = (cid, did, data) => api.post(`/courses/${cid}/diplomas/${did}/award/`, data)
 export const revokeCourseDiploma = (cid, did, uid)  => api.delete(`/courses/${cid}/diplomas/${did}/award/${uid}/`)
+
+// Random-test question pool (admin)
+export const getPracticePool       = (id)        => api.get(`/admin/departments/${id}/practice-pool/`)
+export const createPracticePool    = (id)        => api.post(`/admin/departments/${id}/practice-pool/`)
+export const setPracticeCount      = (id, count) => api.put(`/admin/departments/${id}/practice-pool/`, { question_count: count })

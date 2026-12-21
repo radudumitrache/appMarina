@@ -12,12 +12,13 @@ export default function TestEditorHeader({ selected, onTitleBlur, onToggleStatus
   }, [selected.title])
 
   const meta = STATUS_META[selected.status] ?? STATUS_META.draft
+  const isPool = Boolean(selected.is_practice_pool)
 
   return (
     <div className="tb-editor-header">
       <div className="tb-editor-header-left">
-        <button className="tb-crumb-link" onClick={() => navigate('/trainer/dashboard')}>
-          Dashboard /
+        <button className="tb-crumb-link" onClick={() => navigate(isPool ? -1 : '/trainer/dashboard')}>
+          {isPool ? '← Back to department /' : 'Dashboard /'}
         </button>
         <input
           className="tb-title-input"
@@ -30,12 +31,18 @@ export default function TestEditorHeader({ selected, onTitleBlur, onToggleStatus
         {saving && <span className="tb-saving-indicator">Saving…</span>}
       </div>
       <div className="tb-editor-header-right">
-        <span className={`tb-status-badge ${meta.cls}`}>
-          {meta.label}
-        </span>
-        <button className="tb-toggle-btn" onClick={onToggleStatus}>
-          {selected.status === 'draft' ? 'Publish' : 'Unpublish'}
-        </button>
+        {isPool ? (
+          <span className="tb-status-badge">Random test pool</span>
+        ) : (
+          <>
+            <span className={`tb-status-badge ${meta.cls}`}>
+              {meta.label}
+            </span>
+            <button className="tb-toggle-btn" onClick={onToggleStatus}>
+              {selected.status === 'draft' ? 'Publish' : 'Unpublish'}
+            </button>
+          </>
+        )}
       </div>
     </div>
   )
