@@ -73,3 +73,22 @@
     max-height: none;
   }
 }
+
+/* ─── Admin department page: whole page scrolls, taller widgets ─────────── */
+.cd-page--scroll {
+  overflow-x: hidden;
+  overflow-y: auto;
+}
+
+.cd-page--scroll .cd-panels {
+  flex: none;
+  overflow: visible;
+}
+
+.cd-page--scroll .cd-panels--two-col {
+  grid-template-rows: minmax(560px, 75vh);
+}
+
+.cd-page--scroll .ppc {
+  margin-top: 8px;
+}

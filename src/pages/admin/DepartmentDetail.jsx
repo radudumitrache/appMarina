@@ -202,7 +202,7 @@ export default function AdminDepartmentDetail() {
   }
 
   return (
-    <div className="cd-page">
+    <div className="cd-page cd-page--scroll">
       <NavBar />
 
       <ClassDetailTopbar
