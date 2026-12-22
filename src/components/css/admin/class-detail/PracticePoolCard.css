@@ -1,5 +1,5 @@
 .ppc {
-  margin: 16px 40px 0;
+  margin: 16px 40px 40px;
   background: var(--surface-1);
   border: 1px solid var(--border);
   border-radius: var(--radius-lg);

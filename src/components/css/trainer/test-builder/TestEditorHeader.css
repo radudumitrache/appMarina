@@ -107,3 +107,6 @@
   border: 1px solid var(--border);
   border-radius: var(--radius-md);
 }
+
+.tb-pool-questions { display: flex; flex-direction: column; gap: var(--space-3, 12px); padding-bottom: var(--space-6, 24px); }
+.tb-pool-error { margin: 0; font-size: 12px; color: var(--error); }

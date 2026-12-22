@@ -188,7 +188,7 @@ function GapFillEditor({ exercise, panelId, testId, onExerciseUpdate }) {
 
 // -- Exercise Card ------------------------------------------------------------
 
-function ExerciseCard({ exercise, panelId, testId, departmentId, index, onUpdate, onDelete, canWrite }) {
+export function ExerciseCard({ exercise, panelId, testId, departmentId, index, onUpdate, onDelete, canWrite }) {
   const [docs,         setDocs]         = useState(exercise.documents ?? [])
   const [docUploading, setDocUploading] = useState(false)
 
