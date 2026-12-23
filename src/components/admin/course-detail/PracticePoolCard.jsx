@@ -1,11 +1,11 @@
 import { useState, useEffect } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { getPracticePool, createPracticePool, setPracticeCount } from '../../../api/departments'
-import '../../css/admin/class-detail/PracticePoolCard.css'
+import { getPracticePool, createPracticePool, setPracticeCount } from '../../../api/modules'
+import '../../css/admin/course-detail/PracticePoolCard.css'
 
 const MAX_COUNT = 50
 
-export default function PracticePoolCard({ departmentId }) {
+export default function PracticePoolCard({ courseId }) {
   const navigate = useNavigate()
   const [pool, setPool]       = useState(null)
   const [count, setCount]     = useState('10')
@@ -14,17 +14,17 @@ export default function PracticePoolCard({ departmentId }) {
   const [savedAt, setSavedAt] = useState(null)
 
   useEffect(() => {
-    getPracticePool(departmentId)
+    getPracticePool(courseId)
       .then(({ data }) => { setPool(data); setCount(String(data.question_count)) })
       .catch(() => setError('Could not load the question pool.'))
-  }, [departmentId])
+  }, [courseId])
 
   const editPool = (testId) => navigate('/admin/tests', { state: { openTestId: testId } })
 
   async function handleCreate() {
     setBusy(true); setError(null)
     try {
-      const { data } = await createPracticePool(departmentId)
+      const { data } = await createPracticePool(courseId)
       setPool(data)
       editPool(data.test_id)
     } catch {
@@ -40,7 +40,7 @@ export default function PracticePoolCard({ departmentId }) {
     }
     setBusy(true); setError(null)
     try {
-      const { data } = await setPracticeCount(departmentId, n)
+      const { data } = await setPracticeCount(courseId, n)
       setPool(data); setCount(String(data.question_count)); setSavedAt(Date.now())
     } catch {
       setError('Could not save the number of questions.')
@@ -65,8 +65,8 @@ export default function PracticePoolCard({ departmentId }) {
 
       {!pool.test_id ? (
         <div className="ppc-empty">
-          <p>Students in this department draw random tests from the tests assigned to them. Create a pool to
-            use a dedicated set of questions instead, including questions your trainer corrects by hand.</p>
+          <p>Students taking this course draw random tests from the course's published tests. Create a pool to
+            use a dedicated set of questions instead, including questions the department trainer corrects by hand.</p>
           <button className="ppc-btn ppc-btn--primary" onClick={handleCreate} disabled={busy}>Create question pool</button>
         </div>
       ) : (
@@ -88,7 +88,7 @@ export default function PracticePoolCard({ departmentId }) {
             <button className="ppc-btn" onClick={handleSaveCount} disabled={busy || !dirty}>Save</button>
             {savedAt && !dirty && <span className="ppc-saved">Saved</span>}
           </label>
-          {total === 0 && <p className="ppc-hint">The pool is empty, so students still practise from their tests. Add questions to start using it.</p>}
+          {total === 0 && <p className="ppc-hint">The pool is empty, so students still practise from the course's tests. Add questions to start using it.</p>}
           {total > 0 && total < pool.question_count && (
             <p className="ppc-hint">The pool has fewer questions than this number, so each random test will use all {total}.</p>
           )}

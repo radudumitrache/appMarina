@@ -6,7 +6,6 @@ import ClassDetailHeader from '../../components/admin/class-detail/ClassDetailHe
 import EditDetailsModal from '../../components/admin/class-detail/EditDetailsModal'
 import AdminCrewPanel from '../../components/admin/class-detail/AdminCrewPanel'
 import AdminCoursesPanel from '../../components/admin/class-detail/AdminCoursesPanel'
-import PracticePoolCard from '../../components/admin/class-detail/PracticePoolCard'
 import {
   getDepartment, updateDepartment,
   getClassCrew, enrollCrew, removeCrew,
@@ -235,8 +234,6 @@ export default function AdminDepartmentDetail() {
           <AdminCoursesPanel departmentId={id} />
         </div>
       </div>
-
-      <PracticePoolCard departmentId={id} />
 
       {editMode && (
         <EditDetailsModal

@@ -45,8 +45,8 @@ export default function TestEditorMain({
 
       {isPool ? (
         <p className="tb-pool-note">
-          These questions feed students' random tests for this department. Short-answer and argument
-          questions are corrected by the department trainer; everything else is marked automatically.
+          These questions feed students' random tests for this course. Short-answer and argument
+          questions are corrected by the trainer of the student's department; everything else is marked automatically.
         </p>
       ) : (
         <TestMetaRow

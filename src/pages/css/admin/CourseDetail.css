@@ -1126,3 +1126,18 @@
   .crd-diploma-actions { flex-wrap: wrap; }
   .crd-diploma-btn { flex-basis: 33.333%; }
 }
+
+/* ─── Whole page scrolls so the random-test pool card sits below the two columns ─── */
+.crd-page--scroll {
+  overflow-x: hidden;
+  overflow-y: auto;
+}
+
+.crd-page--scroll .crd-body {
+  flex: none;
+  height: max(560px, 75vh);
+}
+
+.crd-page--scroll .ppc {
+  margin-top: 24px;
+}

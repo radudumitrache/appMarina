@@ -4,6 +4,7 @@ import { useParams, useNavigate } from 'react-router-dom'
 import NavBar from '../../components/admin/NavBar'
 import { getCourse, getCourses, getModules, createModule, addCourseModule, removeCourseModule, reorderCourseModule, updateCourse } from '../../api/modules'
 import { getTests, createTest } from '../../api/tests'
+import PracticePoolCard from '../../components/admin/course-detail/PracticePoolCard'
 import ModuleFormPanel from '../../components/admin/modules/ModuleFormPanel'
 import TestFormPanel from '../../components/admin/tests/TestFormPanel'
 import {
@@ -580,7 +581,7 @@ export default function CourseDetail() {
   }
 
   return (
-    <div className="crd-page">
+    <div className="crd-page crd-page--scroll">
       <NavBar />
 
       {/* Topbar */}
@@ -763,6 +764,8 @@ export default function CourseDetail() {
           )}
         </section>
       </div>
+
+      <PracticePoolCard courseId={id} />
 
       {diplomaModal !== null && (
         <DiplomaFormModal

@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import NavBar from '../../components/crew/NavBar'
 import { ExercisePanel } from '../../components/crew/test-taker/PanelView'
@@ -28,17 +28,11 @@ function buildAnswers(questions, answers) {
   return list
 }
 
-// Every ordinary test plus the first department pool (only one pool can be drawn from at a time).
-function defaultSelection(sources) {
-  const firstPool = sources.find(t => t.kind === 'pool')
-  return new Set(sources.filter(t => t.kind === 'test' || t === firstPool).map(t => t.id))
-}
-
 export default function PracticeTest() {
   const navigate = useNavigate()
   const [phase, setPhase] = useState('setup')            // setup | taking | results
   const [pool, setPool] = useState(null)                 // null = loading
-  const [selected, setSelected] = useState(new Set())
+  const [selectedId, setSelectedId] = useState(null)   // one course at a time
   const [attempt, setAttempt] = useState(null)           // { id, questions }
   const [answers, setAnswers] = useState({})
   const [result, setResult] = useState(null)
@@ -49,40 +43,20 @@ export default function PracticeTest() {
     getPracticePool()
       .then(res => {
         setPool(res.data)
-        setSelected(defaultSelection(res.data))
+        setSelectedId(res.data[0]?.id ?? null)
       })
-      .catch(() => { setPool([]); setError('Could not load your tests.') })
+      .catch(() => { setPool([]); setError('Could not load your courses.') })
   }, [])
 
-  const available = useMemo(
-    () => (pool ?? []).filter(t => selected.has(t.id)).reduce((s, t) => s + t.question_count, 0),
-    [pool, selected],
-  )
-
-  const selectedPool = (pool ?? []).find(t => t.kind === 'pool' && selected.has(t.id))
-  const drawSize = selectedPool?.draw_size ?? COUNT
-
-  function toggle(id) {
-    setSelected(prev => {
-      const next = new Set(prev)
-      if (next.has(id)) {
-        next.delete(id)
-      } else {
-        next.add(id)
-        // only one department pool at a time
-        if (pool.find(t => t.id === id)?.kind === 'pool') {
-          pool.filter(t => t.kind === 'pool' && t.id !== id).forEach(t => next.delete(t.id))
-        }
-      }
-      return next
-    })
-  }
+  const selectedCourse = (pool ?? []).find(c => c.id === selectedId) ?? null
+  const available = selectedCourse?.question_count ?? 0
+  const drawSize = selectedCourse?.draw_size ?? COUNT
 
   async function handleStart() {
     setBusy(true)
     setError('')
     try {
-      const res = await startPractice([...selected], COUNT)
+      const res = await startPractice(selectedId, COUNT)
       setAttempt(res.data)
       setAnswers({})
       setResult(null)
@@ -119,7 +93,7 @@ export default function PracticeTest() {
           <button className="pp-back" onClick={() => navigate('/crew/modules')}>← Courses</button>
           <h1 className="pp-title">Practice test</h1>
           <p className="pp-sub">
-            Random questions from your classes. Practice runs don't affect your official grades.
+            Pick a course and get random questions from it. Practice runs don't affect your official grades.
           </p>
         </header>
 
@@ -129,29 +103,25 @@ export default function PracticeTest() {
           pool === null ? <p className="pp-note">Loading…</p> :
           pool.length === 0 ? (
             <p className="pp-note">
-              There are no questions to practise with yet. Practice questions come from your department's question pool,
-              or from the published tests in your classes.
+              There are no questions to practise with yet. Practice questions come from a course's question pool,
+              or from the published tests in your courses.
             </p>
           ) : (
             <section className="pp-card">
               <div className="pp-card-head">
-                <span className="pp-card-title">Draw questions from</span>
-                <div className="pp-links">
-                  <button className="pp-link" onClick={() => setSelected(defaultSelection(pool))}>Select all</button>
-                  <button className="pp-link" onClick={() => setSelected(new Set())}>Select none</button>
-                </div>
+                <span className="pp-card-title">Choose a course</span>
               </div>
               <ul className="pp-tests">
-                {pool.map(t => (
-                  <li key={t.id}>
+                {pool.map(c => (
+                  <li key={c.id}>
                     <label className="pp-test">
-                      <input type="checkbox" checked={selected.has(t.id)} onChange={() => toggle(t.id)} />
+                      <input type="radio" name="pp-course" checked={selectedId === c.id} onChange={() => setSelectedId(c.id)} />
                       <span className="pp-test-title">
-                        {t.title}
-                        {t.kind === 'pool' && <span className="pp-tag">Question pool</span>}
+                        {c.title}
+                        {c.kind === 'pool' && <span className="pp-tag">Question pool</span>}
                       </span>
                       <span className="pp-test-count">
-                        {t.question_count} questions{t.correction_count > 0 ? ` · ${t.correction_count} trainer-marked` : ''}
+                        {c.question_count} questions{c.correction_count > 0 ? ` · ${c.correction_count} trainer-marked` : ''}
                       </span>
                     </label>
                   </li>
@@ -159,7 +129,7 @@ export default function PracticeTest() {
               </ul>
               <div className="pp-actions">
                 <span className="pp-note">
-                  {available === 0 ? 'Select at least one test.' : `${Math.min(drawSize, available)} of ${available} available questions will be used.`}
+                  {available === 0 ? 'Select a course.' : `${Math.min(drawSize, available)} of ${available} available questions will be used.`}
                 </span>
                 <button className="pp-btn pp-btn--primary" disabled={busy || available === 0} onClick={handleStart}>
                   {busy ? 'Starting…' : `Start practice (${Math.min(drawSize, available) || drawSize} questions)`}

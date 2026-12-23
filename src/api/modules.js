@@ -66,3 +66,8 @@ export const deleteCourse        = (id)       => api.delete(`/courses/${id}/`)
 export const addCourseModule     = (id, data) => api.post(`/courses/${id}/modules/`, data)
 export const removeCourseModule  = (id, mid)  => api.delete(`/courses/${id}/modules/${mid}/`)
 export const reorderCourseModule = (id, data) => api.post(`/courses/${id}/modules/reorder/`, data)
+
+// Random-test question pool of a course (admin)
+export const getPracticePool    = (id)        => api.get(`/admin/courses/${id}/practice-pool/`)
+export const createPracticePool = (id)        => api.post(`/admin/courses/${id}/practice-pool/`)
+export const setPracticeCount   = (id, count) => api.put(`/admin/courses/${id}/practice-pool/`, { question_count: count })

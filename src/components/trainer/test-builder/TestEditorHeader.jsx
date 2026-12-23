@@ -18,7 +18,7 @@ export default function TestEditorHeader({ selected, onTitleBlur, onToggleStatus
     <div className="tb-editor-header">
       <div className="tb-editor-header-left">
         <button className="tb-crumb-link" onClick={() => navigate(isPool ? -1 : '/trainer/dashboard')}>
-          {isPool ? '← Back to department /' : 'Dashboard /'}
+          {isPool ? '← Back to course /' : 'Dashboard /'}
         </button>
         <input
           className="tb-title-input"

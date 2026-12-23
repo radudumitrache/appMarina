@@ -88,7 +88,3 @@
 .cd-page--scroll .cd-panels--two-col {
   grid-template-rows: minmax(560px, 75vh);
 }
-
-.cd-page--scroll .ppc {
-  margin-top: 8px;
-}
