@@ -3,6 +3,7 @@ import { createPortal } from 'react-dom'
 import { useNavigate } from 'react-router-dom'
 import { useAuth } from '../../auth/AuthContext'
 import NavBar from '../../components/admin/NavBar'
+import PracticePoolCard from '../../components/admin/course-detail/PracticePoolCard'
 import MultiSelectDropdown from '../../components/shared/MultiSelectDropdown'
 import ModuleFormPanel from '../../components/admin/modules/ModuleFormPanel'
 import TestFormPanel from '../../components/admin/tests/TestFormPanel'
@@ -905,6 +906,12 @@ export default function Courses() {
                       Diplomas
                       <span className="ca-tab-count">{detail?.diplomas?.length ?? 0}</span>
                     </button>
+                    <button
+                      className={`ca-tab${rightTab === 'pool' ? ' ca-tab--active' : ''}`}
+                      onClick={() => setRightTab('pool')}
+                    >
+                      Random test pool
+                    </button>
                   </div>
                   <div className="ca-tab-right">
                     {rightTab === 'modules' && (
@@ -941,6 +948,8 @@ export default function Courses() {
 
                 {/* Panel body */}
                 <div className="ca-panel-body">
+                  {rightTab === 'pool' && <PracticePoolCard key={selectedId} courseId={selectedId} />}
+
                   {rightTab === 'modules' && (
                     <>
                       {/* Add-type toggle */}

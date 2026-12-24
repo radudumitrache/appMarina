@@ -1239,3 +1239,8 @@
     width: 100%;
   }
 }
+
+/* Random test pool tab: the card fills the panel instead of using page margins */
+.ca-panel-body .ppc {
+  margin: 0;
+}
