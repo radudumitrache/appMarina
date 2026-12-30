@@ -3,11 +3,15 @@ import { useLocation } from 'react-router-dom'
 import NavBar         from '../../components/admin/NavBar'
 import TestSidebar    from '../../components/trainer/test-builder/TestSidebar'
 import TestEditorMain from '../../components/trainer/test-builder/TestEditorMain'
+import PoolSidebar    from '../../components/trainer/test-builder/PoolSidebar'
+import SidebarModeToggle from '../../components/trainer/test-builder/SidebarModeToggle'
+import PoolSettings   from '../../components/admin/tests/PoolSettings'
 import {
   getTests, createTest, updateTest, publishTest, getTest,
   createTestPanel, deleteTest,
 } from '../../api/tests'
 import { getDepartments } from '../../api/departments'
+import { getPools, createPool, updatePool, deletePool } from '../../api/pools'
 import { getCourses, addCourseModule, removeCourseModule } from '../../api/modules'
 import { getOrganisations } from '../../api/organisations'
 import { useAuth } from '../../auth/AuthContext'
@@ -17,6 +21,8 @@ export default function AdminTestBuilder() {
   const { user } = useAuth()
   const { state: locationState } = useLocation()
   const [tests,         setTests]         = useState([])
+  const [mode,          setMode]          = useState('tests')   // 'tests' | 'pools'
+  const [pools,         setPools]         = useState([])
   const [departments,   setDepartments]   = useState([])
   const [allCourses,    setAllCourses]    = useState([])
   const [organisations, setOrganisations] = useState([])
@@ -46,9 +52,10 @@ export default function AdminTestBuilder() {
   }, [])
 
   useEffect(() => {
-    Promise.all([getTests({}), getDepartments(), getCourses()])
-      .then(([testsRes, classesRes, coursesRes]) => {
+    Promise.all([getTests({}), getDepartments(), getCourses(), getPools().catch(() => ({ data: [] }))])
+      .then(([testsRes, classesRes, coursesRes, poolsRes]) => {
         setTests(testsRes.data)
+        setPools(poolsRes.data)
         setDepartments(classesRes.data)
         setAllCourses(coursesRes.data ?? [])
         if (locationState?.openTestId) {
@@ -70,6 +77,51 @@ export default function AdminTestBuilder() {
     setExpandedPanelId(null)
     loadDetail(selectedId)
   }, [selectedId, loadDetail])
+
+  // a pool opened by id (e.g. from a link) switches the sidebar to the pools list
+  useEffect(() => {
+    if (testDetail?.is_practice_pool && mode !== 'pools') setMode('pools')
+  }, [testDetail])
+
+  const refreshPools = useCallback(() => {
+    getPools().then(res => setPools(res.data)).catch(() => {})
+  }, [])
+
+  function handleModeChange(next) {
+    if (next === mode) return
+    setMode(next)
+    setSelectedId(null)
+    setTestDetail(null)
+    setAddingPanel(false)
+  }
+
+  async function handleNewPool() {
+    setSaving(true)
+    try {
+      const { data } = await createPool({ title: 'Untitled pool' })
+      setPools(prev => [data, ...prev])
+      setSelectedId(data.id)
+    } finally {
+      setSaving(false)
+    }
+  }
+
+  async function handleDeletePool(id) {
+    await deletePool(id)
+    setPools(prev => prev.filter(p => p.id !== id))
+    if (selectedId === id) {
+      setSelectedId(null)
+      setTestDetail(null)
+    }
+  }
+
+  async function handleUpdatePool(patch) {
+    const { data } = await updatePool(selectedId, patch)
+    setPools(prev => prev.map(p => (p.id === data.id ? data : p)))
+    setTestDetail(prev => (prev
+      ? { ...prev, title: data.title, practice_course: data.course_id, practice_question_count: data.question_count }
+      : prev))
+  }
 
   useEffect(() => {
     function onFocus() { if (selectedId) loadDetail(selectedId) }
@@ -102,6 +154,7 @@ export default function AdminTestBuilder() {
       await updateTest(selectedId, { title: newTitle })
       setTestDetail(prev => ({ ...prev, title: newTitle }))
       setTests(prev => prev.map(t => t.id === selectedId ? { ...t, title: newTitle } : t))
+      setPools(prev => prev.map(p => p.id === selectedId ? { ...p, title: newTitle } : p))
     } finally {
       setSaving(false)
     }
@@ -173,6 +226,7 @@ export default function AdminTestBuilder() {
   }
 
   const panels   = testDetail?.panels ?? []
+  const currentPool = pools.find(p => p.id === selectedId)
   const hasClass = Boolean(testDetail?.departments?.length)
 
   return (
@@ -188,16 +242,30 @@ export default function AdminTestBuilder() {
             </svg>
             Tests
           </button>
-          <TestSidebar
-            tests={tests}
-            selectedId={selectedId}
-            onSelect={(id) => { handleSelectTest(id); setSidebarOpen(false) }}
-            onNew={handleNewTest}
-            onDelete={handleDeleteTest}
-            loading={loading}
-            className={sidebarOpen ? 'sidebar--open' : ''}
-            warnNoDept
-          />
+          {mode === 'pools' ? (
+            <PoolSidebar
+              pools={pools}
+              selectedId={selectedId}
+              onSelect={(id) => { handleSelectTest(id); setSidebarOpen(false) }}
+              onNew={handleNewPool}
+              onDelete={handleDeletePool}
+              loading={loading}
+              className={sidebarOpen ? 'sidebar--open' : ''}
+              modeToggle={<SidebarModeToggle mode={mode} onChange={handleModeChange} />}
+            />
+          ) : (
+            <TestSidebar
+              tests={tests}
+              selectedId={selectedId}
+              onSelect={(id) => { handleSelectTest(id); setSidebarOpen(false) }}
+              onNew={handleNewTest}
+              onDelete={handleDeleteTest}
+              loading={loading}
+              className={sidebarOpen ? 'sidebar--open' : ''}
+              warnNoDept
+              modeToggle={<SidebarModeToggle mode={mode} onChange={handleModeChange} />}
+            />
+          )}
 
           {selectedId && testDetail ? (
             <TestEditorMain
@@ -226,6 +294,16 @@ export default function AdminTestBuilder() {
               onAddPanel={handleAddPanel}
               vrBasePath="/admin/tests"
               allowPublic
+              onPoolChange={refreshPools}
+              poolSlot={currentPool ? (
+                <PoolSettings
+                  key={currentPool.id}
+                  pool={currentPool}
+                  courses={allCourses}
+                  takenCourseIds={pools.filter(p => p.id !== currentPool.id && p.course_id).map(p => p.course_id)}
+                  onUpdate={handleUpdatePool}
+                />
+              ) : null}
             />
           ) : selectedId && !testDetail ? (
             <main className="tb-main tb-main--empty">
@@ -233,12 +311,12 @@ export default function AdminTestBuilder() {
             </main>
           ) : (
             <main className="tb-main tb-main--empty">
-              <span>Select a test to edit</span>
+              <span>{mode === 'pools' ? 'Select a question pool to edit, or create a new one' : 'Select a test to edit'}</span>
             </main>
           )}
         </div>
       </div>
-      {toast && (
+      {toast && mode === 'tests' && (
         <div className="tb-toast tb-toast--warn" role="alert">
           <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" style={{ flexShrink: 0 }}>
             <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/>

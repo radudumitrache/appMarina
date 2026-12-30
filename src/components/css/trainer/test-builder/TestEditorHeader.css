@@ -27,6 +27,7 @@
 }
 
 .tb-crumb-link:hover { color: var(--text-2); }
+span.tb-crumb-link { cursor: default; }
 
 .tb-title-input {
   width: 100%;

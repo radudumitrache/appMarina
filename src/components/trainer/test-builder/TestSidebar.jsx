@@ -2,7 +2,7 @@
 import { STATUS_META } from '../../../pages/trainer/testBuilderMock'
 import '../../css/trainer/test-builder/TestSidebar.css'
 
-export default function TestSidebar({ tests, selectedId, onSelect, onNew, onDelete, loading, className = '', warnNoDept = false }) {
+export default function TestSidebar({ tests, selectedId, onSelect, onNew, onDelete, loading, className = '', warnNoDept = false, modeToggle = null }) {
   const [search,        setSearch]        = useState('')
   const [confirmingId,  setConfirmingId]  = useState(null)
   const [deleting,      setDeleting]      = useState(false)
@@ -24,6 +24,7 @@ export default function TestSidebar({ tests, selectedId, onSelect, onNew, onDele
 
   return (
     <aside className={`tb-sidebar${className ? ` ${className}` : ''}`}>
+      {modeToggle}
       <div className="tb-sidebar-top">
         <div className="tb-sidebar-search-wrap">
           <svg className="tb-sidebar-search-icon" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">

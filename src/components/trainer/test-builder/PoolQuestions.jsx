@@ -15,7 +15,7 @@ function flatten(panels) {
     .flatMap(p => (p.exercise_content?.exercises ?? []).map(ex => ({ ...ex, _panelId: p.id })))
 }
 
-export default function PoolQuestions({ testId, panels, departmentId = null }) {
+export default function PoolQuestions({ testId, panels, departmentId = null, onChange }) {
   const { user } = useAuth()
   const canWrite = user?.role === 'trainer' || user?.role === 'admin' || !!user?.is_staff
 
@@ -41,6 +41,7 @@ export default function PoolQuestions({ testId, panels, departmentId = null }) {
       const res = await createExercise(testId, pid, { type, text: '', order: items.length })
       setItems(prev => [...prev, { ...res.data, _panelId: pid }])
       setAdding(false)
+      onChange?.()
     } catch {
       setError('Could not add the question. Try again.')
     } finally {
@@ -54,6 +55,7 @@ export default function PoolQuestions({ testId, panels, departmentId = null }) {
 
   function deleteLocal(exId) {
     setItems(prev => prev.filter(ex => ex.id !== exId))
+    onChange?.()
   }
 
   return (

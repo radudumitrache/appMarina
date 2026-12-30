@@ -1,0 +1,109 @@
+import { useState } from 'react'
+import '../../css/trainer/test-builder/TestSidebar.css'
+
+// Sidebar list of random-test question pools (admin Tests page, "Question pools" mode).
+export default function PoolSidebar({ pools, selectedId, onSelect, onNew, onDelete, loading, modeToggle, className = '' }) {
+  const [search,       setSearch]       = useState('')
+  const [confirmingId, setConfirmingId] = useState(null)
+  const [deleting,     setDeleting]     = useState(false)
+
+  const visible = pools.filter(p => p.title.toLowerCase().includes(search.toLowerCase().trim()))
+
+  async function handleConfirmDelete(e, id) {
+    e.stopPropagation()
+    setDeleting(true)
+    try {
+      await onDelete(id)
+    } finally {
+      setDeleting(false)
+      setConfirmingId(null)
+    }
+  }
+
+  return (
+    <aside className={`tb-sidebar${className ? ` ${className}` : ''}`}>
+      {modeToggle}
+      <div className="tb-sidebar-top">
+        <div className="tb-sidebar-search-wrap">
+          <svg className="tb-sidebar-search-icon" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+            <circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>
+          </svg>
+          <input
+            className="tb-sidebar-search"
+            type="text"
+            placeholder="Search pools…"
+            value={search}
+            onChange={e => setSearch(e.target.value)}
+          />
+        </div>
+        <button className="tb-new-btn" onClick={onNew}>
+          <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+            <line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/>
+          </svg>
+          New
+        </button>
+      </div>
+
+      <nav className="tb-test-nav">
+        {loading && <div className="tb-sidebar-loading">Loading…</div>}
+        {!loading && visible.length === 0 && (
+          <div className="tb-sidebar-loading">{pools.length === 0 ? 'No pools yet. Create one with New.' : 'No pools match.'}</div>
+        )}
+        {!loading && visible.map(p => {
+          const confirming = confirmingId === p.id
+          return (
+            <div
+              key={p.id}
+              className={`tb-test-item ${selectedId === p.id ? 'tb-test-item--active' : ''}`}
+              onClick={() => { if (!confirming) onSelect(p.id) }}
+            >
+              <div className="tb-test-item-row">
+                <span className="tb-test-item-title">{p.title}</span>
+                {!confirming && (
+                  <button
+                    className="tb-test-item-delete"
+                    onClick={e => { e.stopPropagation(); setConfirmingId(p.id) }}
+                    title="Delete pool"
+                  >
+                    <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                      <polyline points="3 6 5 6 21 6"/>
+                      <path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/>
+                      <path d="M10 11v6M14 11v6"/>
+                      <path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/>
+                    </svg>
+                  </button>
+                )}
+              </div>
+
+              {confirming ? (
+                <div className="tb-test-item-confirm" onClick={e => e.stopPropagation()}>
+                  <span className="tb-test-item-confirm-label">Delete this pool and its questions?</span>
+                  <div className="tb-test-item-confirm-actions">
+                    <button className="tb-test-item-confirm-yes" disabled={deleting} onClick={e => handleConfirmDelete(e, p.id)}>
+                      {deleting ? '…' : 'Delete'}
+                    </button>
+                    <button className="tb-test-item-confirm-no" disabled={deleting} onClick={e => { e.stopPropagation(); setConfirmingId(null) }}>
+                      Cancel
+                    </button>
+                  </div>
+                </div>
+              ) : (
+                <div className="tb-test-item-meta">
+                  <span>{p.course_title ?? 'Not linked'}</span>
+                  <span>{p.question_count} per test</span>
+                </div>
+              )}
+            </div>
+          )
+        })}
+      </nav>
+
+      <div className="tb-sidebar-footer">
+        <span className="tb-sidebar-footer-num">{pools.filter(p => p.course_id).length}</span>
+        {' '}of{' '}
+        <span className="tb-sidebar-footer-num">{pools.length}</span>
+        {' '}linked to a course
+      </div>
+    </aside>
+  )
+}

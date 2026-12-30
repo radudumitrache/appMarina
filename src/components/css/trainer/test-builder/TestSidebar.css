@@ -269,3 +269,31 @@
     box-shadow: 4px 0 24px rgba(0, 0, 0, 0.35);
   }
 }
+
+.tb-mode-toggle {
+  display: flex;
+  gap: 4px;
+  padding: 12px 12px 0;
+  flex-shrink: 0;
+}
+
+.tb-mode-btn {
+  flex: 1;
+  padding: 7px 8px;
+  font-family: var(--font-ui);
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text-2);
+  background: transparent;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  cursor: pointer;
+  transition: color var(--duration-fast), border-color var(--duration-fast);
+}
+
+.tb-mode-btn:hover { color: var(--text-1); border-color: var(--border-hover); }
+
+.tb-mode-btn--active {
+  color: var(--error);
+  border-color: var(--error);
+}
