@@ -168,3 +168,10 @@
   border-color: var(--accent);
   color: #fff;
 }
+
+/* Random-test row at the end of an expanded course */
+.crs-module--practice { cursor: pointer; background: var(--surface-1); }
+.crs-module--practice:hover { background: var(--surface-2); }
+.crs-module-icon--practice { color: var(--accent); }
+.crs-module--practice .crs-module-title { display: flex; flex-direction: column; gap: 2px; white-space: normal; }
+.crs-module-sub { font-family: var(--font-ui); font-size: 11px; color: var(--text-3); }

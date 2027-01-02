@@ -4,6 +4,7 @@ import { useParams, useNavigate } from 'react-router-dom'
 import NavBar from '../../components/admin/NavBar'
 import { getCourse, getCourses, getModules, createModule, addCourseModule, removeCourseModule, reorderCourseModule, updateCourse } from '../../api/modules'
 import { getTests, createTest } from '../../api/tests'
+import CoursePoolShortcut from '../../components/admin/course-detail/CoursePoolShortcut'
 import ModuleFormPanel from '../../components/admin/modules/ModuleFormPanel'
 import TestFormPanel from '../../components/admin/tests/TestFormPanel'
 import {
@@ -608,6 +609,8 @@ export default function CourseDetail() {
           {course.status === 'published' ? 'Unpublish' : 'Publish'}
         </button>
       </div>
+
+      <CoursePoolShortcut courseId={id} courseTitle={course.title} />
 
       <div className="crd-body">
         {/* Left column: Modules */}

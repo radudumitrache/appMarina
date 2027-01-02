@@ -3,6 +3,7 @@ import { createPortal } from 'react-dom'
 import { useNavigate } from 'react-router-dom'
 import { useAuth } from '../../auth/AuthContext'
 import NavBar from '../../components/admin/NavBar'
+import CoursePoolShortcut from '../../components/admin/course-detail/CoursePoolShortcut'
 import MultiSelectDropdown from '../../components/shared/MultiSelectDropdown'
 import ModuleFormPanel from '../../components/admin/modules/ModuleFormPanel'
 import TestFormPanel from '../../components/admin/tests/TestFormPanel'
@@ -938,6 +939,8 @@ export default function Courses() {
                     <span className="ca-dept-row-empty">Not assigned to any department</span>
                   )}
                 </div>
+
+                <CoursePoolShortcut courseId={selectedId} courseTitle={selectedCourse?.title ?? ''} />
 
                 {/* Panel body */}
                 <div className="ca-panel-body">

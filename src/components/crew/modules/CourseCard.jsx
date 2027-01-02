@@ -33,12 +33,28 @@ const TestIcon = () => (
   </svg>
 )
 
+const DiceIcon = () => (
+  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+    strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
+    <rect x="3" y="3" width="18" height="18" rx="3"/>
+    <circle cx="8.5" cy="8.5" r="0.8"/><circle cx="15.5" cy="8.5" r="0.8"/>
+    <circle cx="8.5" cy="15.5" r="0.8"/><circle cx="15.5" cy="15.5" r="0.8"/><circle cx="12" cy="12" r="0.8"/>
+  </svg>
+)
+
+const ArrowIcon = () => (
+  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+    strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+    <line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/>
+  </svg>
+)
+
 function isEntryCompleted(cl) {
   if (cl.test) return cl.test_completed === true
   return cl.module_detail?.completed === true
 }
 
-export default function CourseCard({ course, index, onModuleToggle }) {
+export default function CourseCard({ course, index, onModuleToggle, practice }) {
   const [expanded, setExpanded] = useState(false)
   const navigate = useNavigate()
   const delay = `${Math.min(index, 6) * 0.04}s`
@@ -142,6 +158,28 @@ export default function CourseCard({ course, index, onModuleToggle }) {
                 </div>
               )
             })
+          )}
+          {practice && (
+            <div
+              className="crs-module crs-module--practice"
+              onClick={() => navigate(`/crew/practice?course=${course.id}`)}
+              role="button"
+              tabIndex={0}
+              onKeyDown={e => { if (e.key === 'Enter' || e.key === ' ') navigate(`/crew/practice?course=${course.id}`) }}
+            >
+              <span className="crs-module-icon crs-module-icon--practice"><DiceIcon /></span>
+              <span className="crs-module-title">
+                Random test
+                <span className="crs-module-sub">
+                  {practice.kind === 'pool' ? 'Question pool' : "From this course's tests"}
+                  {practice.correction_count > 0 ? ` · ${practice.correction_count} trainer-marked` : ''}
+                </span>
+              </span>
+              <span className="crs-module-dur">
+                {Math.min(practice.draw_size ?? 10, practice.question_count)} questions
+              </span>
+              <span className="crs-module-icon crs-module-icon--practice"><ArrowIcon /></span>
+            </div>
           )}
         </div>
       )}

@@ -1,7 +1,7 @@
 ﻿import { useNavigate } from 'react-router-dom'
 import CourseCard from './CourseCard'
 
-export default function ClassCoursesSection({ classes, courseGroups, onModuleToggle }) {
+export default function ClassCoursesSection({ classes, courseGroups, onModuleToggle, practice = {} }) {
   const navigate = useNavigate()
 
   if (classes.length === 0) {
@@ -51,6 +51,7 @@ export default function ClassCoursesSection({ classes, courseGroups, onModuleTog
                 course={course}
                 index={i}
                 onModuleToggle={onModuleToggle}
+                practice={practice[course.id]}
               />
             ))}
           </div>

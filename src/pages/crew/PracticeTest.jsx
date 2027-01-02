@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { useNavigate } from 'react-router-dom'
+import { useNavigate, useSearchParams } from 'react-router-dom'
 import NavBar from '../../components/crew/NavBar'
 import { ExercisePanel } from '../../components/crew/test-taker/PanelView'
 import PracticeResults from '../../components/crew/practice/PracticeResults'
@@ -30,6 +30,7 @@ function buildAnswers(questions, answers) {
 
 export default function PracticeTest() {
   const navigate = useNavigate()
+  const [params] = useSearchParams()
   const [phase, setPhase] = useState('setup')            // setup | taking | results
   const [pool, setPool] = useState(null)                 // null = loading
   const [selectedId, setSelectedId] = useState(null)   // one course at a time
@@ -43,7 +44,8 @@ export default function PracticeTest() {
     getPracticePool()
       .then(res => {
         setPool(res.data)
-        setSelectedId(res.data[0]?.id ?? null)
+        const wanted = Number(params.get('course'))   // preselected from a course's "Random test" row
+        setSelectedId(res.data.find(c => c.id === wanted)?.id ?? res.data[0]?.id ?? null)
       })
       .catch(() => { setPool([]); setError('Could not load your courses.') })
   }, [])
