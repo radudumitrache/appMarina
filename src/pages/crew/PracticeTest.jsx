@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { useNavigate, useSearchParams } from 'react-router-dom'
 import NavBar from '../../components/crew/NavBar'
 import { ExercisePanel } from '../../components/crew/test-taker/PanelView'
@@ -39,13 +39,21 @@ export default function PracticeTest() {
   const [result, setResult] = useState(null)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
+  const [autoStarting, setAutoStarting] = useState(false)   // arrived from a course's Random test row
+  const autoStarted = useRef(false)
 
   useEffect(() => {
     getPracticePool()
       .then(res => {
         setPool(res.data)
-        const wanted = Number(params.get('course'))   // preselected from a course's "Random test" row
-        setSelectedId(res.data.find(c => c.id === wanted)?.id ?? res.data[0]?.id ?? null)
+        const wanted = Number(params.get('course'))   // set by a course's "Random test" row
+        const match = res.data.find(c => c.id === wanted)
+        setSelectedId(match?.id ?? res.data[0]?.id ?? null)
+        if (match && params.get('start') === '1' && !autoStarted.current) {
+          autoStarted.current = true   // generate the test straight away, without asking which course
+          setAutoStarting(true)
+          begin(match.id).finally(() => setAutoStarting(false))
+        }
       })
       .catch(() => { setPool([]); setError('Could not load your courses.') })
   }, [])
@@ -54,11 +62,13 @@ export default function PracticeTest() {
   const available = selectedCourse?.question_count ?? 0
   const drawSize = selectedCourse?.draw_size ?? COUNT
 
-  async function handleStart() {
+  const handleStart = () => begin(selectedId)
+
+  async function begin(courseId) {
     setBusy(true)
     setError('')
     try {
-      const res = await startPractice(selectedId, COUNT)
+      const res = await startPractice(courseId, COUNT)
       setAttempt(res.data)
       setAnswers({})
       setResult(null)
@@ -102,7 +112,7 @@ export default function PracticeTest() {
         {error && <p className="pp-error" role="alert">{error}</p>}
 
         {phase === 'setup' && (
-          pool === null ? <p className="pp-note">Loading…</p> :
+          pool === null || autoStarting ? <p className="pp-note">{autoStarting ? 'Preparing your test…' : 'Loading…'}</p> :
           pool.length === 0 ? (
             <p className="pp-note">
               There are no questions to practise with yet. Practice questions come from a course's question pool,
@@ -123,7 +133,7 @@ export default function PracticeTest() {
                         {c.kind === 'pool' && <span className="pp-tag">Question pool</span>}
                       </span>
                       <span className="pp-test-count">
-                        {c.question_count} questions{c.correction_count > 0 ? ` · ${c.correction_count} trainer-marked` : ''}
+                        {Math.min(c.draw_size ?? COUNT, c.question_count)} questions
                       </span>
                     </label>
                   </li>
@@ -131,7 +141,7 @@ export default function PracticeTest() {
               </ul>
               <div className="pp-actions">
                 <span className="pp-note">
-                  {available === 0 ? 'Select a course.' : `${Math.min(drawSize, available)} of ${available} available questions will be used.`}
+                  {available === 0 ? 'Select a course.' : `Your test will have ${Math.min(drawSize, available)} questions.`}
                 </span>
                 <button className="pp-btn pp-btn--primary" disabled={busy || available === 0} onClick={handleStart}>
                   {busy ? 'Starting…' : `Start practice (${Math.min(drawSize, available) || drawSize} questions)`}

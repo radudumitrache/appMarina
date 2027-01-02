@@ -162,17 +162,16 @@ export default function CourseCard({ course, index, onModuleToggle, practice }) 
           {practice && (
             <div
               className="crs-module crs-module--practice"
-              onClick={() => navigate(`/crew/practice?course=${course.id}`)}
+              onClick={() => navigate(`/crew/practice?course=${course.id}&start=1`)}
               role="button"
               tabIndex={0}
-              onKeyDown={e => { if (e.key === 'Enter' || e.key === ' ') navigate(`/crew/practice?course=${course.id}`) }}
+              onKeyDown={e => { if (e.key === 'Enter' || e.key === ' ') navigate(`/crew/practice?course=${course.id}&start=1`) }}
             >
               <span className="crs-module-icon crs-module-icon--practice"><DiceIcon /></span>
               <span className="crs-module-title">
                 Random test
                 <span className="crs-module-sub">
                   {practice.kind === 'pool' ? 'Question pool' : "From this course's tests"}
-                  {practice.correction_count > 0 ? ` · ${practice.correction_count} trainer-marked` : ''}
                 </span>
               </span>
               <span className="crs-module-dur">
